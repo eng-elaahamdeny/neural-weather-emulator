@@ -6,14 +6,16 @@ import torch
 ds = xr.open_dataset('era5_pressure_levels.nc')
 
 # Downsample to match our graph (every 4th point)
-z = ds['z'].values[:, :, ::4, ::4]   # geopotential
-t = ds['t'].values[:, :, ::4, ::4]   # temperature
-u = ds['u'].values[:, :, ::4, ::4]   # wind east-west
-v = ds['v'].values[:, :, ::4, ::4]   # wind north-south
+# .transpose(0, 2, 3, 1) moves the pressure-level axis to the end: (time, lat, lon, levels)
+# Without it, reshape would mix levels and locations (bug fixed)
+z = ds['z'].values[:, :, ::4, ::4].transpose(0, 2, 3, 1)   # geopotential
+t = ds['t'].values[:, :, ::4, ::4].transpose(0, 2, 3, 1)   # temperature
+u = ds['u'].values[:, :, ::4, ::4].transpose(0, 2, 3, 1)   # wind east-west
+v = ds['v'].values[:, :, ::4, ::4].transpose(0, 2, 3, 1)   # wind north-south
 
-print(f"Shape of z: {z.shape}")  # (364, 2, 181, 360)
+print(f"Shape of z: {z.shape}")  # (364, 181, 360, 2)
 
-# Flatten spatial dimensions — (time, levels, lat, lon) -> (time, nodes, levels)
+# Flatten spatial dimensions — (time, lat, lon, levels) -> (time, nodes, levels)
 n_time = z.shape[0]
 n_nodes = 181 * 360  # 65160
 
