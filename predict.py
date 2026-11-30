@@ -49,8 +49,8 @@ with torch.no_grad():
 y_pred_np = y_pred.numpy() * std[0, 0] + mean[0, 0]
 y_true_np = y_true.numpy() * std[0, 0] + mean[0, 0]
 
-pred_z = y_pred_np[:, 0].reshape(n_lat, n_lon)
-true_z = y_true_np[:, 0].reshape(n_lat, n_lon)
+pred_z = y_pred_np[:, 1].reshape(n_lat, n_lon)  # channel 1 = z at 500 hPa
+true_z = y_true_np[:, 1].reshape(n_lat, n_lon)  # channel 1 = z at 500 hPa
 
 lon_grid, lat_grid = np.meshgrid(lon, lat)
 
@@ -138,7 +138,7 @@ fig.update_geos(geo_settings)
 
 fig.update_layout(
     title=dict(
-        text='🌌 Neural Weather Emulator — 6h Atmospheric Forecast',
+        text='🌌 Neural Weather Emulator — 6h Atmospheric Forecast (500 hPa)',
         font=dict(size=22, color='white', family='Arial Black'),
         x=0.5,
         xanchor='center',
